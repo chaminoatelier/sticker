@@ -90,7 +90,7 @@ body[data-pat=photo] #bgimg{display:block}
 <div class="wrap">
   <div class="bn" id="bn" hidden><span id="bnTxt"></span><button type="button" id="bnGo">保存する</button><button type="button" id="bnX" aria-label="閉じる">✕</button></div>
   <div class="head"><div><h1>わたしの<span>シール管理</span></h1></div><div class="hbtn"><button class="kisekae" id="dataBtn">設定</button><button class="kisekae" id="thBtn">着せ替え</button></div></div>
-  <div class="sub2" style="margin:-4px 0 8px"><span class="count" id="count">読み込み中…</span><button class="sortb" id="sortBtn">並べ替え</button><button class="sortb" id="selBtn">選択</button><button class="sortb" id="catBtn">カタログ</button><button class="sortb" id="stBtn">集計</button></div>
+  <div class="sub2" style="margin:-4px 0 8px"><span class="count" id="count">読み込み中…</span><button class="sortb" id="sortBtn">並べ替え</button><button class="sortb" id="selBtn">選択</button><button class="sortb" id="catBtn">カタログ</button><button class="sortb" id="stBtn">集計</button><button class="sortb" id="bkBtn">シール帳</button></div>
   <label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="名前・番号・ブランド・シリーズで検索" aria-label="検索"></label>
   <div class="row">
     <label class="lv"><span>種類</span><select id="fk" class="sel"></select></label>
@@ -106,6 +106,8 @@ body[data-pat=photo] #bgimg{display:block}
 <style>
 .grid{display:grid;gap:10px;margin-top:16px}
 .gh{width:100%;display:flex;align-items:center;gap:8px;background:var(--card);color:inherit;border-radius:18px;padding:0 14px;min-height:52px;box-shadow:0 0 0 2px var(--line);font-weight:700;text-align:left}
+.gx-c{flex:none;display:grid;place-items:center;width:32px;height:32px;margin-right:2px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px var(--line);color:#fff;font-weight:900;font-size:17px}
+.gx-c.on,.gx-c.part{background:var(--pink);box-shadow:none}
 .gx-n{font-size:16px;white-space:nowrap}
 .gx-k{color:var(--sub);font-size:12px;white-space:nowrap}
 .gx-s{margin-left:auto;color:var(--sub);font-size:13px;white-space:nowrap}
@@ -240,6 +242,13 @@ body[data-pat=photo] #bgimg{display:block}
 .bn span{flex:1}
 #bnGo{background:var(--pink);color:#fff;font-weight:700;border-radius:999px;padding:0 14px;min-height:40px;flex:none}
 #bnX{width:40px;height:40px;color:var(--sub);flex:none}
+.bkr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:2px solid var(--line);border-radius:16px;padding:10px 14px;min-height:56px;margin-bottom:8px;background:var(--card);color:inherit}
+.bkr .bk-n{font-weight:700;display:block}
+.bkr small{color:var(--sub);font-size:12px}
+.bkr .bk-c{margin-left:auto;font-weight:700;white-space:nowrap}
+.bkadd{width:100%;min-height:48px;color:var(--pink);font-weight:700;font-size:16px;margin-top:4px}
+.bksz{color:var(--sub);font-size:13px;margin:10px 0 8px}
+.tiles.t3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .tiles div{background:var(--pinkbg);border-radius:16px;padding:10px 12px}
 .tiles small{display:block;color:var(--sub);font-size:12px}
@@ -325,6 +334,28 @@ body[data-pat=photo] #bgimg{display:block}
     <p class="msg" id="bgMsg"></p>
   </div>
 </div>
+<div class="ov" id="bk" hidden>
+  <div class="sheet">
+    <h3><span>シール帳</span><button type="button" class="x" id="bkX" aria-label="閉じる">✕</button></h3>
+    <div id="bkView">
+      <div class="tiles t3" id="bkTiles"></div>
+      <div class="seg" id="bkTabs" role="group" aria-label="用途" style="margin-top:12px"></div>
+      <p class="bksz" id="bkSize"></p>
+      <div id="bkList"></div>
+      <button type="button" class="bkadd" id="bkAdd">＋シール帳を追加</button>
+    </div>
+    <form id="bkForm" hidden>
+      <label class="f"><span>名前</span><input id="bName" required placeholder="例：ピンクのバインダー"></label>
+      <div class="f"><span>用途</span><div class="seg" id="bUse" role="group" aria-label="用途"><button type="button" data-use="観賞用">観賞用</button><button type="button" data-use="作成用">作成用</button></div></div>
+      <label class="f"><span>サイズ</span><input id="bSize" list="bSizes" placeholder="例：A5、B6、ミニ"></label>
+      <datalist id="bSizes"></datalist>
+      <label class="f"><span>冊数</span><input id="bN" type="number" inputmode="numeric" min="1" value="1"></label>
+      <label class="f"><span>メモ</span><textarea id="bMemo" rows="2"></textarea></label>
+      <div class="acts"><button type="button" class="del" id="bDel">削除</button><button class="save" id="bSave">保存する</button></div>
+      <button type="button" class="bkadd" id="bBack">一覧に戻る</button>
+    </form>
+  </div>
+</div>
 <div class="ov" id="sm" hidden>
   <div class="sheet">
     <h3><span>集計</span><button type="button" class="x" id="smX" aria-label="閉じる">✕</button></h3>
@@ -341,7 +372,8 @@ body[data-pat=photo] #bgimg{display:block}
       <p class="lead" id="bkLast"></p>
       <div class="opts">
         <button type="button" id="bkSave"><b>バックアップを保存</b><small>写真も含めて1つのファイルにします</small></button>
-        <button type="button" id="bkLoad"><b>バックアップから戻す</b><small>今のデータは、ファイルの内容に置き換わります</small></button>
+        <button type="button" id="bkMerge"><b>バックアップを取り込む</b><small>おすすめ。iPhoneとiPadなど、2台で使うときはこちら。新しく変えた方を残します</small></button>
+        <button type="button" id="bkLoad"><b>バックアップで置き換える</b><small>今のデータは消えて、ファイルの内容に置き換わります。機種変更のときに</small></button>
       </div>
       <input type="file" id="bkFile" accept=".json,application/json" hidden>
       <p class="msg" id="dtMsg"></p>
@@ -352,11 +384,17 @@ body[data-pat=photo] #bgimg{display:block}
       <div class="seg" id="rmSeg"><button type="button" data-d="7">7日</button><button type="button" data-d="14">14日</button><button type="button" data-d="30">30日</button><button type="button" data-d="0">お知らせしない</button></div>
     </div>
     <div class="set">
+      <h4>iPhoneとiPadなど、2台で使うときは</h4>
+      <ol class="lead">
+        <li>記録し終わった端末で「バックアップを保存」を押し、iCloud Driveなどに保存します。</li>
+        <li>もう1台を使う前に、そのファイルを「バックアップを取り込む」で選びます。</li>
+      </ol>
+      <p class="lead">両方の端末で記録していても、シールごとに新しく変えた方が残ります。削除したシールも、取り込んだときに反映されます。</p>
       <h4>機種変更のときは</h4>
       <ol class="steps">
         <li>古いスマホで「バックアップを保存」を押します。</li>
         <li>できたファイルを新しいスマホに移します。iCloud Drive・Googleドライブへの保存、AirDrop、LINEで自分に送るなど、普通のファイルと同じ方法で移せます。</li>
-        <li>新しいスマホでこのアプリを開き、「バックアップから戻す」でそのファイルを選びます。</li>
+        <li>新しいスマホでこのアプリを開き、「バックアップで置き換える」でそのファイルを選びます。</li>
       </ol>
       <p class="lead">iPhoneとAndroidの間でも引き継げます。バックアップがないまま古いスマホを手放すと、データは戻せません。</p>
     </div>
@@ -406,13 +444,13 @@ function match(i){
   if(!inLevels(i,3))return false;
   const q=$('q').value.trim().toLowerCase(),c=tot(i);
   if(q&&![i.name,i.kind,i.brand,i.series,i.no,i.shop,i.memo].join(' ').toLowerCase().includes(q))return false;
-  return filter==='all'||(filter==='has'&&c>0)||(filter==='no'&&c===0)||(filter==='dup'&&c>=2)||(filter==='wish'&&i.wish)||(filter==='rsv'&&i.st==='予約中')||(filter==='keep'&&!!i.keep)||(filter==='using'&&(i.un||0)>0)||(filter==='done'&&!!i.done);
+  return filter==='all'||(filter==='has'&&c>0)||(filter==='no'&&c===0)||(filter==='dup'&&c>=2)||(filter==='wish'&&i.wish)||(filter==='rsv'&&i.st==='予約中')||(filter==='keep'&&!!i.keep)||(filter==='using'&&(i.un||0)>0)||(filter==='done'&&(!!i.done||(i.used||0)>0));
 }
 
 function cardHTML(i,idx,last){
   const c=tot(i);
   const img=i.img&&imgURL(i.img)?`<img src="${imgURL(i.img)}" alt="" loading="lazy">`:'';
-  const tags=(i.st==='予約中'?'<b>予約中</b>':'')+(i.keep?'<b class="k">保管用</b>':'')+((i.un||0)>0?`<b class="u">使いかけ${i.un>1?' '+i.un:''}</b>`:'')+(i.done?'<b class="d">使い切り</b>':'');
+  const tags=(i.st==='予約中'?'<b>予約中</b>':'')+(i.keep?'<b class="k">保管用</b>':'')+((i.un||0)>0?`<b class="u">使いかけ${i.un>1?' '+i.un:''}</b>`:'')+(i.done||(i.used||0)>0?`<b class="d">使い切り${(i.used||0)>1?' '+i.used:''}</b>`:'');
   return `<article class="card${selecting&&sel.has(i.id)?' picked':''}" data-id="${esc(i.id)}"><span class="ck" aria-hidden="true">✓</span>
   <div class="ph${img?'':' sm'}"><button class="phb" data-act="edit" aria-label="${esc(i.name)}を編集">${img}</button>${i.no!=null&&i.no!==''?`<span class="no">No.${esc(i.no)}</span>`:''}<span class="tags">${tags}</span>
   <button class="heart" data-act="wish" aria-pressed="${!!i.wish}" aria-label="欲しい"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button></div>
@@ -442,7 +480,8 @@ function render(){
     if(!sec){sec=document.createElement('section');sec.className='grp';sec.dataset.g=G.g;sec.innerHTML='<button type="button" class="gh"></button><div class="gc"></div>'}
     const open=forceOpen||openG.has(G.g);sec.classList.toggle('open',open);
     const own=G.list.filter(i=>tot(i)>0).length,gh=sec.firstElementChild,gc=sec.lastElementChild;
-    const hh=`<span class="gx-n">${esc(G.brand)}</span>${G.kind&&G.kind!==G.brand?`<small class="gx-k">${esc(G.kind)}</small>`:''}<span class="gx-s">持ってる ${own}/${G.list.length}</span><span class="gx-v" aria-hidden="true">▾</span>`;
+    sec._ids=G.list.map(i=>i.id);const gAll=selecting&&G.list.every(i=>sel.has(i.id)),gSome=selecting&&!gAll&&G.list.some(i=>sel.has(i.id));
+    const hh=`${selecting?`<span class="gx-c${gAll?' on':gSome?' part':''}" role="checkbox" aria-checked="${gAll?'true':gSome?'mixed':'false'}" aria-label="${esc(G.brand)}をまとめて選択">${gAll?'✓':gSome?'−':''}</span>`:''}<span class="gx-n">${esc(G.brand)}</span>${G.kind&&G.kind!==G.brand?`<small class="gx-k">${esc(G.kind)}</small>`:''}<span class="gx-s">持ってる ${own}/${G.list.length}</span><span class="gx-v" aria-hidden="true">▾</span>`;
     if(gh._h!==hh){gh.innerHTML=hh;gh._h=hh}gh.setAttribute('aria-expanded',open);
     if(open){
       G.list.forEach((i,n)=>{
@@ -460,7 +499,7 @@ function render(){
   for(const e of oldG.values())e.remove();
   document.body.classList.toggle('sorting',sorting);$('sortBar').hidden=!sorting;
   document.body.classList.toggle('selecting',selecting);$('selBar').hidden=!selecting;
-  if(selecting){for(const id of [...sel])if(!items.some(i=>i.id===id))sel.delete(id);$('selN').textContent=sel.size+'件選択中';$('selDel').disabled=!sel.size;$('selAll').textContent=visIds.length&&visIds.every(id=>sel.has(id))?'選択を外す':'開いている分を選択'}
+  if(selecting){for(const id of [...sel])if(!items.some(i=>i.id===id))sel.delete(id);$('selN').textContent=sel.size+'件選択中';$('selDel').disabled=!sel.size;$('selAll').textContent=shownIds.length&&shownIds.every(id=>sel.has(id))?'選択を外す':'すべて選択'}
   if(loaded)$('count').textContent=`${shown.length} 件表示中`;
   const base=items.filter(i=>inLevels(i,3)&&(i.wish||tot(i)>0)&&!i.done);
   const own=base.filter(i=>tot(i)>0).length,totN=base.length,p=totN?Math.round(own/totN*100):0;
@@ -490,6 +529,7 @@ function patch(id,obj){
 }
 
 $('grid').addEventListener('click',e=>{
+  const gc=e.target.closest('.gx-c');if(gc&&selecting){const ids=gc.closest('.grp')._ids||[];const all=ids.every(id=>sel.has(id));for(const id of ids)all?sel.delete(id):sel.add(id);render();return}
   const gh=e.target.closest('.gh');if(gh){if(sorting||$('q').value.trim())return;const g=gh.parentElement.dataset.g;openG.has(g)?openG.delete(g):openG.add(g);try{localStorage.setItem('sticker-open',JSON.stringify([...openG]))}catch(x){}render();return}
   if(selecting){const cd=e.target.closest('.card');if(!cd)return;e.preventDefault();const id=cd.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);render();return}
   const b=e.target.closest('[data-act]');if(!b)return;
@@ -610,13 +650,13 @@ function lossNote(list){const n=list.filter(i=>tot(i)>0||i.img||i.memo||i.wish||
 $('del').addEventListener('click',()=>{if(!editing)return;const it=editing;confirmAsk('本当に削除しますか？',`「${it.name}」を削除します。写真やメモも一緒に消え、元に戻せません。`,'削除する',async()=>{try{await removeItem(it);closeSheet();toast('削除しました')}catch(err){$('fMsg').textContent='削除に失敗しました'}})});
 $('cfNo').addEventListener('click',()=>{$('cf').hidden=true;cfFn=null});
 $('cfYes').addEventListener('click',async()=>{const f=cfFn;cfFn=null;$('cf').hidden=true;if(f&&db)await f()});
-async function removeMany(list){await tx('items','readwrite',s=>{for(const it of list)s.delete(it.id)});for(const it of list)if(it.img&&assets){try{await assets.delete(it.img)}catch(e){}}await emit()}
+async function removeMany(list){await tx('items','readwrite',s=>{for(const it of list)s.delete(it.id)});markDel(list.map(i=>i.id));for(const it of list)if(it.img&&assets){try{await assets.delete(it.img)}catch(e){}}await emit()}
 // ---- select & bulk delete ----
 function startSel(){if(!items.length){toast('シールがありません');return}if(sorting)stopSort();selecting=true;sel.clear();render()}
 function stopSel(){selecting=false;sel.clear();render()}
 $('selBtn').addEventListener('click',()=>selecting?stopSel():startSel());
 $('selDone').addEventListener('click',stopSel);
-$('selAll').addEventListener('click',()=>{const all=visIds.length&&visIds.every(id=>sel.has(id));if(all)for(const id of visIds)sel.delete(id);else for(const id of visIds)sel.add(id);render()});
+$('selAll').addEventListener('click',()=>{const all=shownIds.length&&shownIds.every(id=>sel.has(id));if(all)for(const id of shownIds)sel.delete(id);else for(const id of shownIds)sel.add(id);render()});
 $('selDel').addEventListener('click',()=>{const list=items.filter(i=>sel.has(i.id));if(!list.length)return;
   confirmAsk('本当に削除しますか？',`選んだ${list.length}件のシールを削除します。`+lossNote(list),`${list.length}件を削除する`,async()=>{try{await removeMany(list);toast(`${list.length}件を削除しました`);stopSel()}catch(e){toast('削除に失敗しました')}})});
 
@@ -624,17 +664,17 @@ function paintUse(){
   const it=editing;
   if(!it||tot(it)===0){$('useSec').hidden=true;return}
   $('useSec').hidden=false;
-  $('useTxt').textContent=`未使用 ${it.count||0}枚・使いかけ ${it.un||0}枚`;
+  $('useTxt').textContent=`未使用 ${it.count||0}枚・使いかけ ${it.un||0}枚`+((it.used||0)>0?`・使い切り ${it.used}枚`:'');
   $('useStart').disabled=!(it.count>0);
 }
 async function setUse(d){const it=editing;Object.assign(it,d);await db.doc('stickers/'+it.id).update(d);paintUse()}
 $('useStart').addEventListener('click',async()=>{const it=editing;if(!it||!(it.count>0))return;
   try{await setUse({count:it.count-1,un:(it.un||0)+1});toast('1枚を使いかけにしました')}catch(e){toast('保存に失敗しました')}});
 $('useEnd').addEventListener('click',async()=>{const it=editing;if(!it||tot(it)===0)return;
-  const d=(it.un||0)>0?{un:it.un-1}:{count:it.count-1};
+  const d=(it.un||0)>0?{un:it.un-1}:{count:it.count-1};d.used=(it.used||0)+1;
   try{await setUse(d);
     if(tot(it)===0){$('uoTxt').textContent='最後の1枚を使い切りました。このシールをどうしますか？';$('uo').hidden=false}
-    else toast(`1枚使い切りました（残り${tot(it)}枚）`);
+    else toast(`1枚使い切りました（残り${tot(it)}枚）。「使い切り」にも入りました`);
   }catch(e){toast('保存に失敗しました')}});
 $('uoX').addEventListener('click',()=>{$('uo').hidden=true});
 $('uo').addEventListener('click',async e=>{
@@ -739,13 +779,17 @@ $('ct').addEventListener('click',async e=>{
 const IDB=new Promise((res,rej)=>{const q=indexedDB.open('sticker-app',1);q.onupgradeneeded=()=>{const d=q.result;d.createObjectStore('items',{keyPath:'id'});d.createObjectStore('imgs')};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
 function tx(st,mode,fn){return IDB.then(d=>new Promise((res,rej)=>{const t=d.transaction(st,mode);let out;const r=fn(t.objectStore(st));if(r)r.onsuccess=()=>{out=r.result};t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}))}
 const urls=new Map();
+// 削除した記録（取り込むときに、消したシールが戻ってこないように）
+function getDel(){try{return JSON.parse(localStorage.getItem('sticker-del')||'{}')}catch(e){return {}}}
+function putDel(m){try{localStorage.setItem('sticker-del',JSON.stringify(m))}catch(e){}}
+function markDel(ids){const m=getDel(),t=Date.now();for(const id of ids)m[id]=t;putDel(m)}
 function imgURL(id){return urls.get(id)||''}
 const listeners=[];
 async function emit(){const all=await tx('items','readonly',s=>s.getAll());const snap={docs:all.map(v=>({id:v.id,data:()=>v}))};for(const f of listeners)f(snap)}
 db={doc(path){const id=path.split('/')[1];return{
-  set:async d=>{await tx('items','readwrite',s=>s.put({...d,id}));emit()},
-  update:async d=>{const cur=await tx('items','readonly',s=>s.get(id));if(!cur)throw new Error('missing');await tx('items','readwrite',s=>s.put({...cur,...d,id}));emit()},
-  delete:async()=>{await tx('items','readwrite',s=>s.delete(id));emit()}}},
+  set:async d=>{await tx('items','readwrite',s=>s.put({...d,id,ut:Date.now()}));emit()},
+  update:async d=>{const cur=await tx('items','readonly',s=>s.get(id));if(!cur)throw new Error('missing');await tx('items','readwrite',s=>s.put({...cur,...d,id,ut:Date.now()}));emit()},
+  delete:async()=>{await tx('items','readwrite',s=>s.delete(id));markDel([id]);emit()}}},
   collection(){return{onSnapshot(cb,err){listeners.push(cb);emit().catch(e=>err&&err(e))}}}};
 assets={async upload(blob){const id=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2);await tx('imgs','readwrite',s=>s.put(blob,id));const u=URL.createObjectURL(blob);urls.set(id,u);return{id,url:u}},
   async delete(id){await tx('imgs','readwrite',s=>s.delete(id));const u=urls.get(id);if(u)URL.revokeObjectURL(u);urls.delete(id)}};
@@ -798,18 +842,44 @@ $('bkSave').addEventListener('click',async()=>{
     for(const it of its)if(it.img&&!imgs[it.img]){const b=await tx('imgs','readonly',s=>s.get(it.img));if(b)imgs[it.img]=await blobToData(b)}
     const d=new Date(),ds=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
     const name=`sticker-backup-${ds}.json`;
-    const file=new File([JSON.stringify({app:'sticker-app',v:1,at:d.toISOString(),items:its,imgs})],name,{type:'application/json'});
+    const file=new File([JSON.stringify({app:'sticker-app',v:2,at:d.toISOString(),items:its,imgs,del:getDel(),books:getBooks()})],name,{type:'application/json'});
     if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});$('dtMsg').textContent='保存先を選んでください';markBk();return}catch(e){if(e.name==='AbortError'){$('dtMsg').textContent='';return}}}
     const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
     markBk();$('dtMsg').textContent='ファイルを保存しました';
   }catch(e){$('dtMsg').textContent='バックアップを作れませんでした'}
 });
-$('bkLoad').addEventListener('click',()=>$('bkFile').click());
+let bkMode='replace';
+$('bkLoad').addEventListener('click',()=>{bkMode='replace';$('bkFile').click()});
+$('bkMerge').addEventListener('click',()=>{bkMode='merge';$('bkFile').click()});
+async function mergeBackup(j){
+  const L=new Map((await tx('items','readonly',s=>s.getAll())).map(i=>[i.id,i])),F=new Map(j.items.map(i=>[i.id,i]));
+  const del=getDel();for(const [id,t] of Object.entries(j.del||{}))if(!(del[id]>=t))del[id]=t;
+  let add=0,upd=0,rm=0;const puts=[],dels=[];
+  for(const id of new Set([...L.keys(),...F.keys()])){
+    const l=L.get(id),f=F.get(id);let c=l;
+    if(f&&(!l||(f.ut||0)>(l.ut||0)))c=f;
+    if(del[id]&&del[id]>=(c.ut||0)){if(l){dels.push(id);rm++}continue}
+    if(c!==l){puts.push(c);l?upd++:add++}
+  }
+  await tx('items','readwrite',s=>{for(const it of puts)s.put(it);for(const id of dels)s.delete(id)});
+  const keys=new Set(await tx('imgs','readonly',s=>s.getAllKeys()));
+  for(const it of puts)if(it.img&&!keys.has(it.img)&&j.imgs&&j.imgs[it.img]){const b=await dataToBlob(j.imgs[it.img]);await tx('imgs','readwrite',s=>s.put(b,it.img));urls.set(it.img,URL.createObjectURL(b));keys.add(it.img)}
+  const used=new Set((await tx('items','readonly',s=>s.getAll())).map(i=>i.img).filter(Boolean));
+  for(const k of keys)if(!used.has(k))try{await assets.delete(k)}catch(e){}
+  if(Array.isArray(j.books)){const L2=new Map(getBooks().map(b=>[b.id,b]));
+    for(const b of j.books){const l=L2.get(b.id);if(!l||(b.ut||0)>(l.ut||0)){L2.set(b.id,b);l?upd++:add++}}
+    for(const [id,b] of [...L2]){const t=del['book:'+id];if(t&&t>=(b.ut||0)){L2.delete(id);rm++}}
+    putBooks([...L2.values()])}
+  putDel(del);await emit();
+  return (add||upd||rm)?`取り込みました（追加 ${add}件・更新 ${upd}件・削除 ${rm}件）`:'すでに同じ内容でした';
+}
 $('bkFile').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   $('dtMsg').textContent='読み込み中…';
   try{
     const j=JSON.parse(await f.text());if(j.app!=='sticker-app'||!Array.isArray(j.items))throw new Error('bad');
+    if(bkMode==='merge'){$('dtMsg').textContent=await mergeBackup(j);return}
+    putDel(j.del||{});if(Array.isArray(j.books))putBooks(j.books);
     await tx('items','readwrite',s=>s.clear());await tx('imgs','readwrite',s=>s.clear());
     for(const u of urls.values())URL.revokeObjectURL(u);urls.clear();
     for(const [id,d] of Object.entries(j.imgs||{})){const b=await dataToBlob(d);await tx('imgs','readwrite',s=>s.put(b,id));urls.set(id,URL.createObjectURL(b))}
@@ -817,6 +887,41 @@ $('bkFile').addEventListener('change',async e=>{
     await emit();$('dtMsg').textContent=`${j.items.length} 種を戻しました`;
   }catch(err){$('dtMsg').textContent='このファイルは読み込めませんでした'}
 });
+
+// ---- シール帳 ----
+function getBooks(){try{return JSON.parse(localStorage.getItem('sticker-books')||'[]')}catch(e){return []}}
+function putBooks(a){try{localStorage.setItem('sticker-books',JSON.stringify(a))}catch(e){toast('保存できませんでした')}}
+let bkTab='all',bkEdit=null,bkUse='観賞用';
+function paintBooks(){
+  const all=getBooks(),n=l=>l.reduce((a,b)=>a+(Number(b.n)||1),0);
+  const v=all.filter(b=>b.use==='観賞用'),m=all.filter(b=>b.use==='作成用');
+  $('bkTiles').innerHTML=[['合計',n(all)],['観賞用',n(v)],['作成用',n(m)]].map(t=>`<div><small>${t[0]}</small><b>${t[1]}<span>冊</span></b></div>`).join('');
+  $('bkTabs').innerHTML=[['all','全部'],['観賞用','観賞用'],['作成用','作成用']].map(t=>`<button type="button" data-bt="${t[0]}" aria-pressed="${bkTab===t[0]}">${t[1]}</button>`).join('');
+  const list=bkTab==='all'?all:all.filter(b=>b.use===bkTab);
+  const sz={};for(const b of list){const k=b.size||'サイズ未入力';sz[k]=(sz[k]||0)+(Number(b.n)||1)}
+  $('bkSize').textContent=list.length?'サイズ別：'+Object.entries(sz).map(([k,c])=>`${k} ${c}冊`).join('・'):'';
+  $('bkList').innerHTML=list.length?list.map(b=>`<button type="button" class="bkr" data-bid="${esc(b.id)}"><span><span class="bk-n">${esc(b.name)}</span><small>${esc([b.use,b.size].filter(Boolean).join('・'))}${b.memo?'・'+esc(b.memo):''}</small></span><span class="bk-c">${Number(b.n)||1}冊</span></button>`).join(''):'<p class="lead">まだ登録がありません</p>';
+  $('bSizes').innerHTML=[...new Set(['A4','B5','A5','B6','A6','A7','ミニ','バインダー',...all.map(b=>b.size).filter(Boolean)])].map(x=>`<option value="${esc(x)}">`).join('');
+}
+function bkShow(form){$('bkView').hidden=form;$('bkForm').hidden=!form}
+function bkPaintUse(){for(const b of $('bUse').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.use===bkUse)}
+function bkOpen(b){bkEdit=b;$('bName').value=b?b.name:'';bkUse=b?b.use:(bkTab==='作成用'?'作成用':'観賞用');bkPaintUse();$('bSize').value=b?b.size||'':'';$('bN').value=b?b.n||1:1;$('bMemo').value=b?b.memo||'':'';$('bDel').hidden=!b;bkShow(true);$('bName').focus()}
+$('bkBtn').addEventListener('click',()=>{bkShow(false);paintBooks();$('bk').hidden=false});
+$('bkX').addEventListener('click',()=>{$('bk').hidden=true});
+$('bkAdd').addEventListener('click',()=>bkOpen(null));
+$('bBack').addEventListener('click',()=>{bkShow(false);paintBooks()});
+$('bkTabs').addEventListener('click',e=>{const t=e.target.closest('[data-bt]');if(t){bkTab=t.dataset.bt;paintBooks()}});
+$('bkList').addEventListener('click',e=>{const r=e.target.closest('[data-bid]');if(r)bkOpen(getBooks().find(b=>b.id===r.dataset.bid))});
+$('bUse').addEventListener('click',e=>{const t=e.target.closest('[data-use]');if(t){bkUse=t.dataset.use;bkPaintUse()}});
+$('bkForm').addEventListener('submit',e=>{e.preventDefault();
+  const name=$('bName').value.trim();if(!name){$('bName').focus();return}
+  const d={name,use:bkUse,size:$('bSize').value.trim(),n:Math.max(1,parseInt($('bN').value,10)||1),memo:$('bMemo').value.trim(),ut:Date.now()};
+  const all=getBooks();
+  if(bkEdit){const i=all.findIndex(b=>b.id===bkEdit.id);if(i>=0)all[i]={...all[i],...d}}else all.push({id:crypto.randomUUID(),...d});
+  putBooks(all);bkShow(false);paintBooks();toast(bkEdit?'保存しました':'シール帳を追加しました');
+});
+$('bDel').addEventListener('click',()=>{const b=bkEdit;if(!b)return;
+  confirmAsk('本当に削除しますか？',`シール帳「${b.name}」を削除します。元に戻せません。`,'削除する',async()=>{putBooks(getBooks().filter(x=>x.id!==b.id));markDel(['book:'+b.id]);bkShow(false);paintBooks();toast('削除しました')})});
 
 render();
 (async()=>{
