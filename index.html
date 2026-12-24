@@ -146,8 +146,9 @@ body[data-fl=pop] :is(.card,.gh,.prog,.gl-b,.empty,.search,.sel,.pg-t){box-shado
 body[data-fl=pop] :is(.chip,.gl-r button,.hbtn button):not([aria-pressed=true]){box-shadow:2px 3px 0 var(--fc)}
 body[data-fl=glow] :is(.card,.gh,.prog,.gl-b,.empty,.search,.sel,.pg-t){box-shadow:0 0 0 2px var(--fc),0 0 12px 2px var(--fc)}
 body[data-fl=glow] :is(.chip,.gl-r button,.hbtn button):not([aria-pressed=true]){box-shadow:0 0 8px 1px var(--fc)}
-body[data-fl=lace] :is(.card,.gh,.prog,.gl-b){--fr:var(--lr)}
-body[data-fl=lace] :is(.card,.gh,.prog,.gl-b)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border:1px solid transparent;border-image:var(--lace) var(--lc) / calc(var(--lc)*1px) / 5px round}
+body[data-fl=lace] :is(.card,.gh,.prog,.gl-b){--fr:var(--lr);isolation:isolate}
+body[data-fl=lace] :is(.card,.gh,.prog,.gl-b)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border:1px solid transparent;border-image:var(--laceW) var(--lc) / calc(var(--lc)*1px) / 5px round}
+body[data-fl=lace] .prog::before{border-image-source:var(--laceP)}
 body[data-fl=lace] :is(.empty,.search,.sel,.pg-t){border:2px solid transparent;-webkit-appearance:none;appearance:none}
 body[data-fl=lace] :is(.empty,.search){border-radius:var(--lr);border-image:var(--laceW) var(--lc) / calc(var(--lc)*1px) / 5px round}
 body[data-fl=lace] .pg-t{border-radius:var(--lr);border-image:var(--laceP) var(--lc) / calc(var(--lc)*1px) / 5px round;padding:3px 5px}
@@ -298,6 +299,8 @@ body[data-fl=lace] .sel{border-radius:var(--lrS);border-image:var(--laceS) var(-
 .ov[hidden]{display:none}
 #cf{z-index:12}
 .sheet{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom))}
+.sheet{overscroll-behavior:contain}
+.sheet::before{content:"";display:block;width:40px;height:5px;border-radius:9px;background:var(--line);margin:-6px auto 6px}
 .sheet h3{margin:0 0 10px;font-size:20px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .x{width:44px;height:44px;border-radius:50%;font-size:22px;color:var(--sub)}
 .f{display:block;margin-bottom:10px}
@@ -435,7 +438,8 @@ body[data-fl=lace] .sel{border-radius:var(--lrS);border-image:var(--laceS) var(-
       <h4>持っている数</h4>
       <p class="lead" id="useTxt"></p>
       <div class="seg" id="useSeg"><button type="button" id="useStart">1枚使い始める</button><button type="button" id="useEnd">1枚使い切った</button></div>
-      <div class="seg" id="useBk"><button type="button" id="unBack">↩ 使いかけを未使用に戻す</button><button type="button" id="usedBack">↩ 使い切りを1枚戻す</button></div>
+      <div class="seg"><button type="button" id="exAdd">買いすぎた！</button></div>
+      <div class="seg" id="useBk"><button type="button" id="exBack">↩ 買いすぎたを1枚戻す</button><button type="button" id="unBack">↩ 使いかけを未使用に戻す</button><button type="button" id="usedBack">↩ 使い切りを1枚戻す</button></div>
       <p class="lead" id="useNote" hidden>「保存する」で確定します。✕で閉じると、編集前に戻ります。</p>
       <div class="seg"><button type="button" class="mint" id="fKeep" aria-pressed="false">保管用にしている</button></div>
     </div>
@@ -683,6 +687,8 @@ $('chips').innerHTML=FILTERS.map(([k,t])=>`<button class="chip" data-f="${k}" ar
 function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
 function tot(i){return (i.count||0)+(i.un||0)}
 function norm(v){if(v.un===undefined){const c=v.count||0,u=v.using&&c>0?1:0;v={...v,count:c-u,un:u}}if(v.kind===undefined&&v.brand&&v.series!==undefined&&v.b2===undefined){/* old: brand=種類 */return {...v,kind:v.brand,brand:''}}return v}
+// 買いすぎた枚数（自分で付ける印。持っている数を超えない）
+const exOf=i=>Math.min(i.ex||0,tot(i));
 function sortItems(a,b){const ao=typeof a.ord==='number',bo=typeof b.ord==='number';if(ao&&bo&&a.ord!==b.ord)return a.ord-b.ord;if(ao!==bo)return ao?-1:1;return (a.so??999)-(b.so??999)||String(a.kind||'').localeCompare(String(b.kind||''),'ja')||String(a.brand||'').localeCompare(String(b.brand||''),'ja')||String(a.series||'').localeCompare(String(b.series||''),'ja',{numeric:true})||(a.no??9999)-(b.no??9999)||String(a.name).localeCompare(String(b.name),'ja')}
 const SORTS={hand:['並べ替え','自分で並べた順'],new:['新着順','新しく追加した順'],pri:['優先度順','優先度（欲しい度）が高い順'],name:['名前順','名前順'],many:['多い順','持っている数が多い順']};
 const WR=['絶対ほしい','予算待ち','再販待ち','迷い中'];
@@ -710,13 +716,13 @@ function match(i){
   if(!inLevels(i,3))return false;
   const q=$('q').value.trim().toLowerCase(),c=tot(i);
   if(q&&!hitQ(i,q))return false;
-  return filter==='all'||(filter==='has'&&c>0)||(filter==='no'&&c===0)||(filter==='dup'&&c>=2)||(filter==='wish'&&i.wish)||(filter==='rsv'&&i.st==='予約中')||(filter==='keep'&&!!i.keep)||(filter==='using'&&(i.un||0)>0)||(filter==='done'&&(!!i.done||(i.used||0)>0));
+  return filter==='all'||(filter==='has'&&c>0)||(filter==='no'&&c===0)||(filter==='dup'&&exOf(i)>0)||(filter==='wish'&&i.wish)||(filter==='rsv'&&i.st==='予約中')||(filter==='keep'&&!!i.keep)||(filter==='using'&&(i.un||0)>0)||(filter==='done'&&(!!i.done||(i.used||0)>0));
 }
 
 function cardHTML(i,idx,last){
   const c=tot(i);
   const img=i.img&&!noImg.has(i.img)?`<img data-i="${esc(i.img)}" alt="" decoding="async">`:'';
-  const tags=(i.st==='予約中'?'<b>予約中</b>':'')+(i.keep?'<b class="k">保管用</b>':'')+((i.un||0)>0?`<b class="u">使いかけ${i.un>1?' '+i.un:''}</b>`:'')+(i.done||(i.used||0)>0?`<b class="d">使い切り${(i.used||0)>1?' '+i.used:''}</b>`:'');
+  const tags=(i.st==='予約中'?'<b>予約中</b>':'')+(exOf(i)>0?`<b class="ovr">買いすぎた${exOf(i)>1?' '+exOf(i):''}</b>`:'')+(i.keep?'<b class="k">保管用</b>':'')+((i.un||0)>0?`<b class="u">使いかけ${i.un>1?' '+i.un:''}</b>`:'')+(i.done||(i.used||0)>0?`<b class="d">使い切り${(i.used||0)>1?' '+i.used:''}</b>`:'');
   return `<article class="card${selecting&&sel.has(i.id)?' picked':''}" data-id="${esc(i.id)}"><span class="ck" aria-hidden="true">✓</span>
   <div class="ph${img?'':' sm'}"><button class="phb" data-act="edit" aria-label="${esc(i.name)}を編集">${img}</button>${i.no!=null&&i.no!==''?`<span class="no">No.${esc(i.no)}</span>`:''}<span class="tags">${rankOf.has(i.id)?`<b>${rankOf.get(i.id)}位</b>`:''}${tags}</span>
   <button class="heart" data-act="wish" aria-pressed="${!!i.wish}" aria-label="欲しい"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button></div>
@@ -724,7 +730,7 @@ function cardHTML(i,idx,last){
   <div class="sname">${esc([i.brand,i.series].filter(Boolean).join(' ')||i.kind||'')}</div>
   ${i.wish&&!sorting?`<div class="wl" role="group" aria-label="欲しい度"><small>欲しい度</small><span>${[1,2,3,4,5].map(n=>`<button data-act="wl" data-n="${n}" class="${(i.wl||0)>=n?'on':''}" aria-label="欲しい度${n}" aria-pressed="${(i.wl||0)===n}">♥</button>`).join('')}</span></div><select class="wr${i.wr?' on':''}" aria-label="欲しいの印"><option value="">印なし</option>${WR.map(w=>`<option ${w===i.wr?'selected':''}>${w}</option>`).join('')}</select>`:''}
   ${sorting?`<div class="mv"><button data-act="up" aria-label="前へ" ${idx===0?'disabled':''}>◀</button><button data-act="down" aria-label="後ろへ" ${idx===last?'disabled':''}>▶</button></div>`:`<div class="ctl"><button class="ok" data-act="ok" aria-pressed="${c>0}" aria-label="持ってる">✓</button>
-  <div class="cnt"><button class="pm" data-act="minus" aria-label="1${unit()}減らす">−</button><span class="num ${c>=2?'dup':c>0?'has':''}">${c}</span><button class="pm" data-act="plus" aria-label="1${unit()}増やす">＋</button></div></div>`}
+  <div class="cnt"><button class="pm" data-act="minus" aria-label="1${unit()}減らす">−</button><span class="num ${exOf(i)>0?'dup':c>0?'has':''}">${c}</span><button class="pm" data-act="plus" aria-label="1${unit()}増やす">＋</button></div></div>`}
   </article>`;
 }
 
@@ -789,7 +795,7 @@ function render(){
   paintGoals();paintOther();
   const em=$('empty');
   if(loaded&&!items.length){em.hidden=false;em.innerHTML=`<b>まだ${esc(pgName())}がありません</b>`+(kindsOf().length?'<button class="add2" data-cat>カタログから追加</button><br>':'')+'<button class="add2" data-add>＋自分で追加</button>'}
-  else if(loaded&&!shown.length){em.hidden=false;em.innerHTML='<b>当てはまるものがありません</b>検索や絞り込みを変えてみてください。'}
+  else if(loaded&&!shown.length){em.hidden=false;em.innerHTML=filter==='dup'&&!$('q').value.trim()?'<b>重複はまだありません</b>カードを押して「買いすぎた！」を付けると、ここに入ります。':'<b>当てはまるものがありません</b>検索や絞り込みを変えてみてください。'}
   else em.hidden=true;
 }
 
@@ -916,10 +922,29 @@ function openSheet(it){
   $('fKeep').setAttribute('aria-pressed',!!it?.keep);
   showPh(it?.img?imgURL(it.img):'');if(it?.img&&!imgURL(it.img))loadImg(it.img).then(u=>{if(u&&editing&&editing.img===it.img&&!newImg&&!rmImg)showPh(u)});rmImg=false;$('fNoImg').hidden=!it?.img;
   $('fImgMsg').textContent=assets?'':'写真の追加はこの画面では使えません';
-  $('ov').hidden=false;
+  $('ov').hidden=false;formBase=JSON.stringify(formData());
 }
+let formBase='';
 function closeSheet(){$('ov').hidden=true;editing=null;newImg=null}
 $('close').addEventListener('click',closeSheet);
+// ---- 下から出る画面は、下へスワイプしても閉じる（中身が一番上にあるときだけ） ----
+for(const ov of document.querySelectorAll('.ov')){
+  const sh=ov.querySelector('.sheet');let x0=0,y0=0,t0=0,st=0,dy=0;
+  const back=()=>{sh.style.transition='transform .2s ease-out';sh.style.transform='';setTimeout(()=>{sh.style.transition=''},220)};
+  sh.addEventListener('touchstart',e=>{st=0;dy=0;if(e.touches.length!==1)return;
+    for(let n=e.target;n&&n!==sh;n=n.parentElement)if(n.scrollTop>0&&n.scrollHeight>n.clientHeight)return;
+    if(sh.scrollTop>0)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();st=1},{passive:true});
+  sh.addEventListener('touchmove',e=>{if(!st)return;if(e.touches.length!==1){if(st===2)back();st=0;return}
+    const dx=e.touches[0].clientX-x0;dy=e.touches[0].clientY-y0;
+    if(st===1){if(Math.abs(dx)<6&&Math.abs(dy)<6)return;if(dy<=0||Math.abs(dx)>dy||sh.scrollTop>0||!e.cancelable){st=0;return}st=2;sh.style.transition='none'}
+    if(e.cancelable)e.preventDefault();sh.style.transform=`translateY(${Math.max(0,dy)}px)`},{passive:false});
+  const end=ok=>{if(st!==2){st=0;return}st=0;
+    const far=ok&&(dy>Math.min(140,sh.offsetHeight*.3)||(dy>50&&dy/(Date.now()-t0)>.5));if(!far){back();return}
+    const shut=()=>{sh.style.transition='transform .18s ease-in';sh.style.transform='translateY(100%)';setTimeout(()=>{(sh.querySelector('.x')||$('cfNo')).click();sh.style.transition='';sh.style.transform=''},180)};
+    if(ov.id==='ov'&&JSON.stringify(formData())!==formBase){back();confirmAsk('保存せずに閉じますか？','変えた内容は保存されず、編集前に戻ります。','閉じる',async()=>closeSheet());return}
+    shut()};
+  sh.addEventListener('touchend',()=>end(true));sh.addEventListener('touchcancel',()=>end(false));
+}
 $('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeSheet()});
 $('addBtn').addEventListener('click',()=>openSheet(null));
 $('empty').addEventListener('click',e=>{if(e.target.closest('[data-add]'))openSheet(null);if(e.target.closest('[data-cat]'))openCat()});
@@ -983,20 +1008,24 @@ $('selDel').addEventListener('click',()=>{const list=items.filter(i=>sel.has(i.i
 
 // 使いかけ・使い切りは「保存する」まで確定しない（✕で編集前に戻る）
 let useBase=null,useLast=null;
-const useOf=i=>({count:i.count||0,un:i.un||0,used:i.used||0,done:!!i.done});
+const useOf=i=>({count:i.count||0,un:i.un||0,used:i.used||0,done:!!i.done,ex:exOf(i)});
 function useDiff(){if(!editing||!useBase)return {};const n=useOf(editing),d={};for(const k in n)if(n[k]!==useBase[k])d[k]=n[k];if('count' in d||'un' in d||'used' in d){d.count=n.count;d.un=n.un}return d}
 function paintUse(){
   const it=editing;
   if(!it||(tot(it)===0&&!(isSt()&&it.used>0))){$('useSec').hidden=true;return}
-  $('useSeg').hidden=!isSt();$('useBk').hidden=!isSt()||!((it.un||0)>0||(it.used||0)>0);
+  const ex=exOf(it);$('useSeg').hidden=!isSt();$('useBk').hidden=!(ex>0||isSt()&&((it.un||0)>0||(it.used||0)>0));
+  $('exAdd').textContent=`買いすぎた！（1${unit()}ずつ）`;$('exAdd').disabled=ex>=tot(it);$('exBack').hidden=!ex;$('exBack').textContent=`↩ 買いすぎたを1${unit()}戻す`;
   $('useSec').hidden=false;
   $('useTxt').textContent=!isSt()?`${tot(it)}${unit()}`:`未使用 ${it.count||0}枚・使いかけ ${it.un||0}枚`+((it.used||0)>0?`・使い切り ${it.used}枚`:'');
+  if(ex)$('useTxt').textContent+=`（うち買いすぎた ${ex}${unit()}）`;
   $('useStart').disabled=!(it.count>0);$('useEnd').disabled=tot(it)===0;
-  $('unBack').hidden=!((it.un||0)>0);$('usedBack').hidden=!((it.used||0)>0);
+  $('unBack').hidden=!isSt()||!((it.un||0)>0);$('usedBack').hidden=!isSt()||!((it.used||0)>0);
   $('useNote').hidden=!Object.keys(useDiff()).length;
 }
 function setUse(d){useLast=useOf(editing);Object.assign(editing,d);paintUse()}
 $('useStart').addEventListener('click',()=>{const it=editing;if(!it||!(it.count>0))return;setUse({count:it.count-1,un:(it.un||0)+1})});
+$('exAdd').addEventListener('click',()=>{const it=editing;if(!it||exOf(it)>=tot(it))return;setUse({ex:exOf(it)+1})});
+$('exBack').addEventListener('click',()=>{const it=editing;if(!it||!exOf(it))return;setUse({ex:exOf(it)-1})});
 $('unBack').addEventListener('click',()=>{const it=editing;if(!it||!(it.un>0))return;setUse({un:it.un-1,count:(it.count||0)+1})});
 $('usedBack').addEventListener('click',()=>{const it=editing;if(!it||!(it.used>0))return;setUse({used:it.used-1,un:(it.un||0)+1,done:false})});
 $('useEnd').addEventListener('click',()=>{const it=editing;if(!it||tot(it)===0)return;
@@ -1113,9 +1142,9 @@ async function setMov(f,kind){
 (async()=>{try{const r=await mdb('readonly',s=>s.get('mov'));if(r)bgMov=new Blob([r.buf],{type:r.type})}catch(e){}movReady=true;if(th.p==='movie')applyTheme()})();
 $('mvDel').addEventListener('click',()=>confirmAsk('動く背景を削除しますか？','アプリの中の動画を消します。カメラロールの元の動画は消えません。','削除する',async()=>{try{await mdb('readwrite',s=>s.delete('mov'))}catch(e){}if(th.p==='movie')th.p='gingham';bgMov=null;applyTheme();paintTh();$('bgMsg').textContent=''}));
 // レースの枠：角は、カーブに沿って丸を等間隔に並べる
-function laceFrame(c,n,fill){const P=9,R=n*P/(Math.PI/2),C=R+5,S=2*C+2*P,r=4.700;let s='';const o=(x,y)=>{s+=`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${r}" fill="${c}"/>`;s+=`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="1.200" fill="#fff" opacity="${c==='#fff'?0:.95}"/>`};
+function laceFrame(c,n,fill){const P=9,R=n*P/(Math.PI/2),C=R+5,S=2*C+P,r=4.700;let s='';const o=(x,y)=>{s+=`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${r}" fill="${c}"/>`;s+=`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="1.200" fill="#fff" opacity="${c==='#fff'?0:.95}"/>`};
   for(const [cx,cy,a0] of [[C,C,180],[S-C,C,270],[S-C,S-C,0],[C,S-C,90]])for(let i=0;i<n;i++){const a=(a0+(i+.5)*90/n)*Math.PI/180;o(cx+R*Math.cos(a),cy+R*Math.sin(a))}
-  for(const k of [.5,1.5]){o(C+k*P,5);o(C+k*P,S-5);o(5,C+k*P);o(S-5,C+k*P)}
+  for(const k of [.5]){o(C+k*P,5);o(C+k*P,S-5);o(5,C+k*P);o(S-5,C+k*P)}
   if(fill)s+=`<rect x="5" y="5" width="${(S-10).toFixed(2)}" height="${(S-10).toFixed(2)}" rx="${R.toFixed(2)}" fill="${fill}"/>`;
   return {R,C,css:`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}">${s}</svg>`)}")`}}
 const BUSY=['movie','lace','ribbon','photo','heart','flower','star','argyle','tartan','big','space'],DARK={night:'#1a0f3d',xblue:'#07142f',xpink:'#35103a',xteal:'#062029',nLine:'#17111f',nHeart:'#17111f',nGrid:'#17111f'};
@@ -1295,7 +1324,7 @@ $('bnX').addEventListener('click',()=>{$('bn').hidden=true;LS.set('sticker-snooz
 function openStats(){
   const sum=(l,f)=>l.reduce((a,i)=>a+f(i),0),c=tot;
   const own=items.filter(i=>c(i)>0);
-  const tiles=[['持ってる種類',own.length,'種'],['合計',sum(items,c),unit()],['重複して余っている',sum(items,i=>Math.max(0,c(i)-1)),unit()],['保管用',items.filter(i=>i.keep).length,'種'],...(isSt()?[['使いかけ',items.reduce((a,i)=>a+(i.un||0),0),'枚']]:[]),['欲しい',items.filter(i=>i.wish).length,'種'],['予約中',items.filter(i=>i.st==='予約中').length,'種'],['メモの合計金額',sum(items,i=>Number(i.price)||0).toLocaleString(),'円']];
+  const tiles=[['持ってる種類',own.length,'種'],['合計',sum(items,c),unit()],['重複（買いすぎた）',sum(items,exOf),unit()],['保管用',items.filter(i=>i.keep).length,'種'],...(isSt()?[['使いかけ',items.reduce((a,i)=>a+(i.un||0),0),'枚']]:[]),['欲しい',items.filter(i=>i.wish).length,'種'],['予約中',items.filter(i=>i.st==='予約中').length,'種'],['メモの合計金額',sum(items,i=>Number(i.price)||0).toLocaleString(),'円']];
   $('smTiles').innerHTML=tiles.map(t=>`<div><small>${t[0]}</small><b>${t[1]}<span>${t[2]}</span></b></div>`).join('');
   const kinds=uniq(items,'kind');const noKind=items.filter(i=>!i.kind);
   const block=(title,list)=>{const bs=[...new Set([...list].sort(sortItems).map(i=>i.brand||'（ブランドなし）'))];
